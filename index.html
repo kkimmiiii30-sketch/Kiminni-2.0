@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>kiminni 2.0 - Anushka's portfolio</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #8a2be2;
+            --secondary: #1e90ff;
+            --tertiary: #9370db;
+            --background: #0f0f1e;
+            --chat-bg: #1a1a2e;
+            --user-bubble: #8a2be2;
+            --ai-bubble: #2d1b69;
+            --text: #fff;
+            --accent: #9370db;
+            --glow: 0 0 10px var(--primary), 0 0 20px var(--primary), 0 0 30px var(--primary);
+            --transition: all .3s ease;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0f0f1e 0%, #1a1a2e 50%, #16213e 100%);
+            color: var(--text);
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(138, 43, 226, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(30, 144, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(147, 112, 219, 0.05) 0%, transparent 50%);
+            z-index: -1;
+        }
+        
+        .container {
+            display: flex;
+            height: 100vh;
+            backdrop-filter: blur(5px);
+        }
+        
+        .sidebar {
+            width: 300px;
+            background-color: rgba(26, 26, 46, 0.9);
+            padding: 20px;
+            overflow-y: auto;
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.3);
+            z-index: 10;
+        }
+        
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        .app-header {
+            padding: 15px 20px;
+            background: linear-gradient(135deg, rgba(26, 26, 46, 0.9) 0%, rgba(45, 27, 105, 0.7) 100%);
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.3);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+            z-index: 5;
+            flex-shrink: 0;
+        }
+        
+        .app-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 30% 20%, rgba(138, 43, 226, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 70% 80%, rgba(30, 144, 255, 0.2) 0%, transparent 50%);
+            z-index: -1;
+        }
+        
+        .app-name {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 10px rgba(138, 43, 226, 0.5);
+        }
+        
+        .tagline {
+            font-size: 1rem;
+            opacity: 0.8;
+        }
+        
+        .chat-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            height: 100%;
+        }
+        
+        .chat-container {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background-color: rgba(26, 26, 46, 0.5);
+            position: relative;
+            overflow-y: auto;
+            height: calc(100vh - 200px);
+        }
+        
+        .chat-message {
+            display: flex;
+            margin-bottom: 20px;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .user-message {
+            justify-content: flex-end;
+        }
+        
+        .ai-message {
+            justify-content: flex-start;
+        }
+        
+        .message-bubble {
+            max-width: 80%;
+            padding: 15px;
+            border-radius: 20px;
+            position: relative;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            transition: var(--transition);
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+        
+        .user-bubble {
+            background: linear-gradient(135deg, var(--user-bubble), #6a11cb);
+            border-bottom-right-radius: 5px;
+            box-shadow: var(--glow);
+        }
+        
+        .user-bubble:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 15px var(--primary), 0 0 25px var(--primary), 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .ai-bubble {
+            background: linear-gradient(135deg, var(--ai-bubble), #1e3c72);
+            border-bottom-left-radius: 5px;
+        }
+        
+        .ai-bubble:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .message-content {
+            margin-bottom: 5px;
+            line-height: 1.5;
+            white-space: pre-line;
+            overflow-wrap: break-word;
+        }
+        
+        .message-time {
+            font-size: 0.7rem;
+            opacity: 0.7;
+            text-align: right;
+            margin-top: 5px;
+        }
+        
+        .input-area {
+            display: flex;
+            padding: 15px 20px;
+            background: rgba(0, 0, 0, 0.3);
+            gap: 10px;
+            backdrop-filter: blur(10px);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            flex-shrink: 0;
+        }
+        
+        .message-input {
+            flex: 1;
+            padding: 12px 20px;
+            border-radius: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(0, 0, 0, 0.3);
+            color: var(--text);
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+        
+        .message-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 10px rgba(138, 43, 226, 0.5);
+        }
+        
+        .action-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: none;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: transform 0.2s;
+            box-shadow: var(--glow);
+        }
+        
+        .action-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 15px var(--primary), 0 0 25px var(--primary);
+        }
+        
+        .action-btn i {
+            font-size: 1.2rem;
+        }
+        
+        .quick-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 15px 20px;
+            background: rgba(0, 0, 0, 0.2);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            flex-shrink: 0;
+        }
+        
+        .quick-btn {
+            padding: 8px 15px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: var(--text);
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+            white-space: nowrap;
+        }
+        
+        .quick-btn:hover {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .section-title {
+            font-size: 1.2rem;
+            margin: 20px 0 10px 0;
+            padding-bottom: 5px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .doc-link {
+            display: block;
+            padding: 10px 15px;
+            margin: 5px 0;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            text-decoration: none;
+            color: var(--text);
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .doc-link::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.5s;
+        }
+        
+        .doc-link:hover::before {
+            left: 100%;
+        }
+        
+        .doc-link:hover {
+            background: rgba(138, 43, 226, 0.3);
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .doc-link i {
+            margin-right: 10px;
+        }
+        
+        .highlight {
+            color: var(--accent);
+            font-weight: bold;
+        }
+        
+        /* Password Modal */
+        .password-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 15, 30, 0.95);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+        }
+        
+        .password-container {
+            background: linear-gradient(135deg, rgba(26, 26, 46, 0.9) 0%, rgba(45, 27, 105, 0.8) 100%);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 20px var(--primary);
+            text-align: center;
+            width: 90%;
+            max-width: 400px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .password-title {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .password-input {
+            width: 100%;
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(0, 0, 0, 0.3);
+            color: var(--text);
+            font-size: 1rem;
+            margin-bottom: 20px;
+            transition: var(--transition);
+        }
+        
+        .password-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 10px rgba(138, 43, 226, 0.5);
+        }
+        
+        .password-submit {
+            padding: 12px 30px;
+            border-radius: 25px;
+            border: none;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .password-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+        }
+        
+        .password-error {
+            color: #ff6b6b;
+            margin-top: 10px;
+            display: none;
+        }
+        
+        /* Mobile Navigation */
+        .mobile-nav-toggle {
+            display: none;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                position: fixed;
+                top: 0;
+                left: -100%;
+                width: 280px;
+                height: 100%;
+                transition: left 0.3s ease;
+                z-index: 100;
+            }
+            
+            .sidebar.active {
+                left: 0;
+            }
+            
+            .mobile-nav-toggle {
+                display: block;
+            }
+            
+            .app-header {
+                padding: 12px 15px;
+            }
+            
+            .app-name {
+                font-size: 1.5rem;
+            }
+            
+            .tagline {
+                font-size: 0.9rem;
+            }
+            
+            .chat-container {
+                padding: 15px;
+                height: calc(100vh - 180px);
+            }
+            
+            .message-bubble {
+                max-width: 90%;
+            }
+            
+            .input-area, .quick-actions {
+                padding: 12px 15px;
+            }
+            
+            .quick-actions {
+                overflow-x: auto;
+                flex-wrap: nowrap;
+                padding-bottom: 15px;
+            }
+            
+            .quick-btn {
+                flex-shrink: 0;
+            }
+            
+            .overlay {
+                display: none;
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0, 0, 0, 0.5);
+                z-index: 99;
+            }
+            
+            .overlay.active {
+                display: block;
+            }
+        }
+        
+        /* Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--secondary);
+        }
+    </style>
+</head>
+<body>
+    <!-- Password Modal -->
+    <div class="password-modal" id="password-modal">
+        <div class="password-container">
+            <h2 class="password-title">kiminni 2.0</h2>
+            <p>Enter password to access Anushka's portfolio</p>
+            <input type="password" class="password-input" id="password-input" placeholder="Enter password">
+            <button class="password-submit" id="password-submit">Access</button>
+            <div class="password-error" id="password-error">Incorrect password. Please try again.</div>
+        </div>
+    </div>
+
+    <div class="container" id="main-container" style="display: none;">
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-content">
+                <div class="section">
+                    <h3 class="section-title">Quick Access</h3>
+                    <a href="#" class="doc-link" data-doc="sop"><i class="fas fa-file-alt"></i> Statement of Purpose</a>
+                    <a href="#" class="doc-link" data-doc="study-plan"><i class="fas fa-graduation-cap"></i> Study Plan</a>
+                    <a href="#" class="doc-link" data-doc="why-korea"><i class="fas fa-flag"></i> Why Korea</a>
+                    <a href="#" class="doc-link" data-doc="case-studies"><i class="fas fa-chart-bar"></i> Case Studies</a>
+                    <a href="#" class="doc-link" data-doc="blog"><i class="fas fa-blog"></i> Marketing Blog</a>
+                </div>
+                
+                <div class="section">
+                    <h3 class="section-title">Case Studies</h3>
+                    <a href="#" class="doc-link" data-doc="bts"><i class="fas fa-music"></i> BTS Analysis</a>
+                    <a href="#" class="doc-link" data-doc="samsung"><i class="fas fa-mobile-alt"></i> Samsung Marketing</a>
+                    <a href="#" class="doc-link" data-doc="korea-gov"><i class="fas fa-landmark"></i> Korean Government</a>
+                    <a href="#" class="doc-link" data-doc="korea-market"><i class="fas fa-shopping-cart"></i> Korea Market</a>
+                    <a href="#" class="doc-link" data-doc="gks"><i class="fas fa-book-open"></i> GKS Scholarship</a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="main-content">
+            <div class="app-header">
+                <button class="mobile-nav-toggle" id="mobile-nav-toggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div class="app-name">kiminni 2.0</div>
+                <div class="tagline">Anushka's portfolio</div>
+            </div>
+            
+            <div class="chat-area">
+                <div class="chat-container" id="chat-container">
+                    <div class="chat-message ai-message">
+                        <div class="message-bubble ai-bubble">
+                            <div class="message-content">
+                                Hello! I'm your AI assistant for reviewing Anushka's application materials in kiminni 2.0. 
+                                I can show you her Statement of Purpose, Study Plan, Case Studies, and more.
+                                
+                                You can ask me questions like:
+                                • "Show me the SOP"
+                                • "Tell me about her study plan"
+                                • "What are her case studies?"
+                                • "Why does she want to study in Korea?"
+                                
+                                Or use the quick access buttons on the left to navigate directly to specific sections.
+                            </div>
+                            <div class="message-time" id="initial-time"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="quick-actions">
+                    <button class="quick-btn" data-action="sop">View SOP</button>
+                    <button class="quick-btn" data-action="study-plan">Study Plan</button>
+                    <button class="quick-btn" data-action="why-korea">Why Korea</button>
+                    <button class="quick-btn" data-action="case-studies">Case Studies</button>
+                    <button class="quick-btn" data-action="blog">Marketing Blog</button>
+                </div>
+                
+                <div class="input-area">
+                    <input type="text" class="message-input" id="message-input" placeholder="Ask about Anushka's application...">
+                    <button class="action-btn" id="send-btn"><i class="fas fa-paper-plane"></i></button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Mobile overlay -->
+        <div class="overlay" id="overlay"></div>
+    </div>
+
+    <script>
+        // DOM elements
+        const chatContainer = document.getElementById('chat-container');
+        const messageInput = document.getElementById('message-input');
+        const sendBtn = document.getElementById('send-btn');
+        const initialTime = document.getElementById('initial-time');
+        const passwordModal = document.getElementById('password-modal');
+        const passwordInput = document.getElementById('password-input');
+        const passwordSubmit = document.getElementById('password-submit');
+        const passwordError = document.getElementById('password-error');
+        const mainContainer = document.getElementById('main-container');
+        const mobileNavToggle = document.getElementById('mobile-nav-toggle');
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('overlay');
+        
+        // Set initial time
+        initialTime.textContent = getCurrentTime();
+        
+        // Application data
+        const applicationData = {
+            sop: `STATEMENT OF PURPOSE
+
+It was 5th grade lunchtime sunlight through the classroom windows, and my friend turned to me eyes wide and asked what do you want to be in future, I froze mind foggy empty I didnt know the question too big for a child like me, she smiled sparkling like a secret "I want to become an actor" she said and in that instant the world shifted, I imagined her people following her every move, getting influenced by her,and I thought "yes! I want that too to" influence people,to move hearts, to be remembered, yet a whisper lingered could I..could I really stand there and take the stage the thought hovered unspoken unanswered.
+
+"The purpose of life is not to be happy It is to be useful to be honorable to be compassionate to have it make some difference that you have lived and lived well"[by Ralph Waldo Emerson]
+
+By 10th grade the dream had faded into distance.. acting seemed impossible, a fleeting fantasy,my batch was the first batch after COVID with the full syllabus no cuts,the first real test of endurance and I got 79 percent not enough but enough to whisper, theres more theres something I must uncover
+"Success is not final failure is not fatal it is the courage to continue that counts" Winston Churchill
+
+I chosed commerce seemed safe predictable something to hold onto, yet the spark remained something bigger hiding waiting a puzzle I had to solve.
+
+11th grade hit like a storm new college,new subjectsn, ew friends,freedom intoxicating yet sharp the the year ended and  arrived first academic disappointment 62 percent!! panic, shock, yet within it fire a realization that I must rise, take control, the  path was unclear, a mystery waiting to unfold for me,every failure was a clue.
+"It is not the strongest of the species that survive nor the most intelligent but the one most responsive to change" [Charles Darwin]
+
+12th grade brought its own secrets the Ganpati festival debate competition appeared, I was hesitant yet curiosity ignited,I stepped forward spoke argued convinced and became second runner up teacup handed over, ordinary for others for me heavy proof that words could travel,connect influence, introvert like me, yet my voice was found,the feeling that something larger was waiting each word a step toward it.
+"The most important thing in communication is hearing what isnt said" [Peter Drucker]
+
+Board exams followed, anxiety twisting around me like smoke, I couldnt face it alone I asked my mother to check my result. eyes closed praying "please let my hard work bear fruit krishna ji" she whispered suddenly "you got 100 on Organization of Commerce and Management overall grade 87.67" tears streaming yet, I knew this was just the opening scene puzzle pieces slowly revealing themselves.
+"The reward of a thing well done is having done it"[Ralph Waldo Emerson]
+
+I was raised by a single mother, parents divorced when I was 1yro,father was cruel, abusive words sharp as knives. he said to my mother "you would never be able to raise a successful daughter" it ignite fire in me to become someone successful. grandfather tried to fill the void of my absent father, yet the hollow remained.shadows shaping me,every doubt fueled, curiosity and persistence my map exploring careers.CA? law? prompt engineering? nothing fit, nothing clicked,every choice leaving a trace every option a clue.
+"Do not pray for an easy life pray for the strength to endure a difficult one"[Bruce Lee]
+
+A friend said take go go career counselor and take career assessment test,I did anxious, trembling.next day revelation marketing aligned with my personality,unexpected, because I never considered it as career option. I dig up what is marketing? What careers are their? After research suddenly the 5th grade incidence resurfaced, the dream was never to be and actor but it was,to mold actors shape, personas, craft communities, guide influence, from behind the scenes. build trust,loyalty inspiration,every lesson a breadcrumb pointing to the next a trail leading to something I could barely name.
+"The mind is everything What you think you become"[Buddha]
+
+Then one day I watched a random Kpop video, and Korea appeared a secret chamber of influence, alive pulsing with hidden codes fan engagement almost invisible yet. everywhere fans interacting on Weverse,artists replying directly, connecting with them resulting,turning audiences into loyal communities fans, celebrating anniversaries with fans, charity projects, streaming parties,trends created not by ads but by authentic emotional connections,posts sparking global campaigns,hidden algorithms of trust and love, crisis handled with precision, each gesture measured yet human global fandoms connected across continents. I realized this was a laboratory of dreams,where theory became reality,creativity met influence and the artists became icons not by chance but by orchestration of emotion strategy and heart and emotions.
+
+On 11th June 2025, I walked into Bhagwat Karad sirs office asking for a recommendation letter, maybe he wouldnt remember me now.. yet his hand passed me the paper a simple gesture validation, confirmation,a clue that my path every spark,every challenge,was pointing to the same place Korea stage for influence creation. responsibility where I could step from observer to creator learner to guide mystery to revelation.
+
+As Haruki Murakami wrote, "when you come out of the storm you wont be the same person who walked in" perhaps I am already walking through storms,every choice every struggle every spark leading me here korea,living laboratory of dreams,influence creation, the perfect stage for a story that began with a question in 5th grade. a spark desire to leave ripples across the world, the place where the mystery of my life unfolds the place where the story finally becomes mine.
+
+And yet the story does not end here, in Korea I see threads waiting to be woven campaigns that shape hearts and connect cultures. perhaps I will stand behind the curtain turning artists into icons and communities, into movements, the vision is still unfolding but I know it begins in Korea, where strategy and compassion meet and where I hope to leave traces that matter.`,
+
+            studyPlan: `☆ INTRODUCTION ☆
+
+I am Anushka, aspiring to build a global career in entertainment marketing. My dream is to help artists connect authentically with their fans, their lovable audience, manage their public image, handle their crises and rumours, and create long-lasting, loyal fan communities. For me, Korea is not merely just a country of trends and K-pop with sparkles and shine, it is the place where my career dream exists.
+
+South Korea's leadership in entertainment, innovation, fan-centric engagement, and global branding provides the ideal environment to develop and acquire theoretical knowledge and practical expertise in my field. Studying in Korea is not just a choice, it's the foundation of my dream career.
+
+☆ ACADEMIC AND PROFESSIONAL BACKGROUND ☆
+
+I have pursued multiple certificates to equip myself with relevant skills. The aim was to be eligible and profitable for this prestigious scholarship.
+
+HubSpot Inbound Marketing: Provides insights into digital marketing, fan analytics, and engagement models (which helped me in my Case Study 1 about BTS).
+
+HP Life AI for Beginners: Enhanced my understanding of AI-driven content strategies and data analysis (I have always been curious about how AI talks so freely and naturally like humans with us, and that's why I studied AI, and I want to study AI in future to help my career with marketing).
+
+EF English Proficiency (scored 71): Strengthened my professional communication and presentation skills.
+
+OpenLearn Human Resource and Interpersonal Skills: Developed analytical and interpersonal skills necessary for managing teams and collaborations.
+
+Forage Foundation Certificate: Helped me in understanding practical situations in marketing.
+
+UNESCO Certificate: Law and policies helped me understand equality and how important Right to Information and Access to Information are.
+
+These certificates complement my academic knowledge and provide a practical foundation to analyze real-world strategies.
+
+☆ INTEGRATION OF CASE STUDIES ☆
+
+Through five detailed case studies, I have explored Korea's entertainment, corporate, government, and scholarship marketing ideas and ecosystem:
+
+BTS: Fan Engagement and Brand Strategy
+Samsung: Innovation and Digital Marketing
+South Korean Government: Tourism and Cultural Marketing
+Korea Market: Consumer Trends and Digital Integration
+GKS: Cultural Diplomacy and Educational Marketing
+
+These case studies have not only enriched my understanding of the Korean system but also shaped my vision for applying these strategies in artist branding.
+(Also, my certificates helped me to analyze these marketing techniques)
+
+☆ PROPOSED STUDY PROGRAM IN KOREA ☆
+
+Following are the courses and research I want to focus on:
+
+Digital Marketing and Media Management: Learning to handle challenges that artists face in real-time, also being responsible for helping them overcome these challenges.
+
+Global Entertainment Branding: Studying strategies to create globally recognized artists and culturally influential brands and creating a strong influence on people.
+
+Cultural and Consumer Insight Analysis: Understanding Korean, franc, cultural, and market trends to design authentic engagement strategies and creating engaging trends and activities for consumers.
+
+By combining theory with practical experience, I aim to acquire skills that can be applied immediately to the modern entertainment landscape like in a modern country like Korea.
+
+☆ STUDY METHODOLOGY / APPROACH ☆
+
+Engaging in university projects and internships on artist branding and studying case studies, which are available on the internet, and creating projects with the help of those case studies.
+
+Conducting research and case studies on Korean entertainment practices, or recreating older case studies and finding something new and innovative in them.
+
+Participating in cultural activities to understand fan mindset and engagement patterns of the consumer or which trends influenced the fans.
+
+Applying AI, digital marketing, and analytic frameworks, and studying them in detail to use them in my future career field. Studying AI deeply to understand and use it for profitable purposes in my career.
+
+This integrated approach ensures that I am not only learning academically but also gaining real-world exposure to the system and practices shaping Korea's entertainment industry.
+
+☆ EXPECTED OUTCOMES ☆
+
+Short-term (During Study):
+Develop expertise in digital engagement and global artist branding.
+Gain practical experience, managing campaigns, content, community interactions, also creating own fanpage account to understand fan mindset, and participating in university activities.
+Build a professional network within Korea's entertainment and culture sectors with the help of LinkedIn, university projects, webinars, seminars, and being part of career-focused groups on social media.
+
+Long-term (Career):
+Help artists grow responsibly and sustainably, creating strong global fan communities. Also helping the artist to establish newest trends and gain a loyal fanbase.
+Implement global strategies for artist branding and reputation management. Also studying other countries' marketing strategies regarding artist management.
+Promote Korean entertainment culture internationally, while shaping the next generation of globally loved artists and creating a global fanbase.
+
+♧ CONCLUSION ♧
+
+Studying in Korea is more than an academic pursuit; it is a launchpad for my career in artist branding and fan engagement. My certificates, prior research, and deep understanding of Korea's entertainment systems have prepared me to contribute meaningfully and learn extensively. I'm committed to applying my skills and passion to not only achieve my career dream but also strengthen Korea's cultural and educational influence globally.`,
+
+            whyKorea: `WHY KOREA ALIGNS WITH MY DREAMS ■
+
+South Korea is the global leader in artist branding, fan engagement, and entertainment innovation - the exact place where I want to build my career. My dream is shaping how artists connect, relate with their fans, manage their public image, handle their crises and rumours and create long lasting loyal fanbase for them by helping them in building their image. For me Korea is not just country of trends with K-pop - it's the place where my dream is present.
+
+● TRENDS IN KOREA THAT INSPIRE ME ●
+
+• Fan Centric Engagement: Korean agencies turn fans into active communities not just audiences. I want to learn to design authentic, meaningful, loyal artist fan connection of artist with their fans.
+
+• Digital Image Management: Platforms like Weverse, Instagram, YouTube, Twitter, show how consistent, strategic content build trust connection loyalty, how an artist behavior creates impact on fan how an artist can create thousand trends with their impact I want to master this art and South Korea is best place for me.
+
+• Crisis And Reputation Management: Korea demonstrated how carefully handled responses can protect an artist's image, and even strengthen the fan bond which benefit into loyalty and love from fanbase.
+
+• Global Entertainment Branding: The Korean system produces artists who are globally recognized and culturally influential, offering perfect environment to study modern celebrity management and expectations of modern fanbase. The K-pop groups get globally recognized and their fan base is huge so understanding and studying it become beneficial.
+
+● WHY THIS FITS MY CAREER DREAM ●
+
+Studying in Korea is not just a study destination, it is the place where my career in artist branding and fan engagement can truly begin. Studying here will give me expertise, insight, and practical experience to shape artist who are loved globally and remembered positively forever. The Korea's cancellation culture is highly known on globally, and learning how to navigate these situations responsibly will prepare me to protect artist image and maintain fan trust. This challenges will help me molding into the become best in artist branding. Due to that I want to become part of culture and education in Korea to understand the mindset of fans, who support different K-pop groups and K-drama artist.
+
+■ FUTURE IMPACT ■
+
+By learning Korea's best practices, I will be able to help artists grow responsibly create stronger fan communities globally, and implement global strategies for image and branding. Korea is where this knowledge exist today and its where I must be to turn my dreams into reality.`,
+
+            caseStudies: {
+                bts: `CASE STUDY 1: BTS - FAN ENGAGEMENT AND BRAND STRATEGY
+
+☆ INTRODUCTION ☆
+BTS is South Korea's most popular K-pop group which was formed under BigHit Entertainment currently known as HYBE. The group was formed in 2013 in June with 7 normal boys from Korea But currently those 7 normal boys are setting new records and redefining modern music and culture They have now become legends in the entertainment industry.
+
+◇ FAN ENGAGEMENT STRATEGY (ARMY) ◇
+● BTS have one of the most loyal, dedicated, and largest Fandom in the world known as ARMY which means "adorable representative M.C of youth"
+● They share behind-the-scene, daily with fan with help of social media like Instagram, Weverse, Twitter, YouTube, etc
+● BTS frequently host live sessions on Weverse shares their unreleased content, recommends their favorite songs or movies to their fans, and even sings live for their fans, through this they directly communicate with ARMY.
+● They treat their fans as family, as closest friends, often asking ARMY's opinions and valuing their opinions and connecting with them.
+● By valuing fan opinions and maintaining close personal connection, BTS has built an exceptionally loyal, large and engaged fanbase
+
+Result: Over 40 million followers on Twitter, 77.5 million followers on Instagram and having millions follower on individual Instagram account too result in fan driven campaigns often trending worldwide.
+
+Insight: By making fans co-creaters of the experience BTS transforms audiences engagement into community driven marketing tool.
+
+◇ CONTENT DIVERSIFICATION AND MERCHANDISE ◇
+● BTS produces variety of content, including documentaries like "Break the Silence", games, apps, and merchandise
+● Merchandise ranges from apparel to albums and official collectibles creating multiple revenue sources also they promote this album and merchandise by themselves.
+
+Result: According to HYBE reports merchandise and album sales contributes significantly to their annual revenue, which results in complementing music profit.
+
+Insight: Diversification of content strengthens the brand equity and maintain longterm fan engagement with artist.
+
+◇ BRAND COLLABORATION AND COMMERCIAL SUCCESS ◇
+● Strategic partnership with brands like Louis Vitton, Celine, Compose coffee, Coca cola Korea, Dior, McDonald, Samsung, Cartier, has strengthened BTS's global presence.
+● The members of BTS has individual partnerships with this high value brands by which they dominate global market.
+● Campaigns like Samsung Galaxy S20+ BTS limited edition (2020) McDonalds BTS meal (2021) created global hype causing record on social media and sales spikes too.
+
+Result: The BTS meal was sold in 50+ countries and same goes to BTS Samsung S20 which was also sold in 50+ countries driving both brand visibility and consumer engagement in that campaign.
+
+Insights: Collaborating with global brands reinforces credibility, and expands reach beyond the music industry and entertainment industry.
+
+◇ CULTURAL DIPLOMACY & GLOBAL INFLUENCE ◇
+● BTS serves as cultural ambassador, participating in UN speeches and also attending international events They have also given speech in America's Whitehouse too.
+● Their global influence has promoted Korean culture and tourism, positioning them as tool of soft power and gain liking towards South Korea.
+● Korean Government has also offered free BTS concert in Korea which was funded by them completely and they performed free their.
+
+Results: Their presence in international media has enhanced South Korea's cultural reputation and attracted tourism also partnership and collabs also liking towards K-culture.
+
+Insights: Successful marketing can extend beyond just profit and shape global perception and influence culture and increase tourism in the country and liking towards culture.
+
+☆ ANALYSIS & LESSONS FOR MARKETERS ☆
+● Authenticity matters: BTS's genuine storytelling and relatable also hardworking personalities creates trust among people and their fans
+● Digital-first strategy is key: timely engagement and online visibility and connection with trust and is crucial in todays market to survive and create trends.
+● Fan focus: building a loyal fanbase can Result them intimate brand ambassadors and establishing new trends with help of their fans.
+● Innovation: Diversification of content and partnership with constancy maintain relevance and growth.
+
+♡ CONNECTION WITH MY LEARNING ♡
+● Certificate from HubSpots Inbound Marketing helped me to understand or get to know Digital marketing strategies of global sensations icon BTS also helped me in fan analytic and engagement models used by BTS.`,
+
+                samsung: `CASE STUDY 2: SAMSUNG - GLOBAL MARKETING & INNOVATION
+
+◇ INTRODUCTION ◇
+Samsung is one of South Korea's biggest multinational companies, mainly known for electronics like smartphones, TVs, and appliances (mostly famous for android smartphone with high quality camera). Founded in 1938 it has grown into a global tech giant dominating markets worldwide.
+
+◇ PRODUCT INNOVATION & BRAND STRATEGY ◇
+● Samsung consistently launches innovative products like Galaxy smartphones (which are quite well known) LED TVs, and foldable devices.
+● They use global events like CES and product launch events to create hype and connect with tech enthusiasts.
+● Collaborations with influencers and K-pop idols (like BTS) help make campaigns more relatable to younger audiences and their also rule for those idols that they cant hold another phone than Samsung as they also help them in producing.
+
+Result: Samsung Galaxy S20+ BTS edition sold in 50+ countries causing huge social media buzz and higher sales.
+
+Insight: Collaborating with global influencers and limited editions makes products aspirational and drives engagement also generate more sales from the fans of that influencer or artist.
+
+◇ DIGITAL MARKETING & ENGAGEMENT ◇
+● Samsung runs ads on YouTube, Instagram, TikTok, and Twitter to target global audiences and connects with them globally.
+● Social media campaigns encourage user generated content, contests, and hashtag trends (#GalaxyWithBTS).
+
+Result: Millions of social media posts and trending campaigns worldwide.
+
+Insight: Fan driven content and digital campaigns convert audiences into brand advocates and creates desire to buy product.
+
+♡ CONNECTION WITH MY LEARNING ♡
+● My forage marketing certificate helped me understand digital campaigns, social media engagement, and influencer marketing applied here to Samsung case study.`,
+
+                koreaGov: `CASE STUDY 3: SOUTH KOREA GOVERNMENT – MARKETING FOR TOURISM & CULTURE
+
+◇ INTRODUCTION ◇
+South Korea uses marketing to promote tourism, K-culture, and economic growth globally Their campaigns include K-pop, their authentic food, festivals, and city branding.
+
+◇ STRATEGIC CAMPAIGNS ◇
+● "Imagine Your Korea" campaign promotes cultural experiences, local cuisine, and historical landmarks.
+● Collaborations with K-pop idols and Korean dramas increase global attention and helps in promoting their culture.
+● Free public concerts and events sponsored by government, like BTS concerts, encourage tourism and cultural diplomacy.
+
+Result: Increase in foreign tourism by millions due to this strategies (Korea Tourism Organization report 2022).
+
+Insight: Using cultural icons as marketing tools builds soft power and global influence.
+
+◇ DIGITAL & SOCIAL MEDIA STRATEGY ◇
+● Government uses Instagram, YouTube, and TikTok to target young international audiences also connect with them.
+● Interactive campaigns like hashtags and challenges to engage fans and travelers.
+
+Result: Campaigns frequently trend worldwide, increasing engagement and interest in K-culture.
+
+Insight: Integrating entertainment culture with government campaigns successfully attracts global audiences (eg. BTS Busan concert).
+
+♡ CONNECTION WITH MY LEARNING ♡
+● The intrapersonal skill certificate helped me understand the management behind this marketing study.`,
+
+                koreaMarket: `CASE STUDY 4: KOREA MARKET = GENERAL MARKETING & CONSUMER TRENDS
+
+◇ INTRODUCTION ◇
+South Korea's consumer market is fast paced, innovative, and highly competitive Key sectors include electronics, beauty (K-beauty, cosmetic surgery), food, and entertainment.
+
+◇ CONSUMER-CENTRIC STRATEGY ◇
+● Brands focus on personalization, quality, and social proof to attract young consumers also Korean skincare is popular among youngsters like me nowadays.
+● Heavy use of digital marketing, mobile apps, social media and e-commerce.
+● K-pop and drama tie-ins for brand visibility (e.g. makeup brands collaborating with idols also K-drama actor like park bogum who is brand ambassador for celine).
+
+Result: Rapid adoption of new products, global K-culture influence, and high export growth due to K-drama and K-pop culture also impact of high quality skincare product.
+
+Insight: Consumer-first strategy combined with entertainment culture strengthens market positioning.
+
+◇ INNOVATION AND TRENDS ◇
+● Korea is trendsetter in today's world because of high technologies, K-pop, K-drama, K-beauty.
+● Use of AR/VR for product experience and Interactive marketing campaigns.
+● Never let go of roots always connected with culture.
+
+Result: High engagement and sales boost, especially in digital platforms.
+
+Insight: Innovation and digital integration with entertainment and beauty are key to capturing in Korea's fast moving market.
+
+◇ CONNECTION WITH MY LEARNING ◇
+Open learn human resource, hubspot marketing helped me to understand marketing analytics, trends, and use of influencers to attract customers (human resource), and digital engagement applied in this Korea market study.`,
+
+                gks: `CASE STUDY 5: GLOBAL KOREA SCHOLARSHIP (GKS) = CULTURAL DIPLOMACY & EDUCATIONAL MARKETING
+
+◇ INTRODUCTION ◇
+● Global Korea Scholarship (GKS) is a scholarship program launched by the South Korean government to attract international students to study in Korea for undergraduate and postgraduate programs while offering thousand of courses.
+● It provides full or partial funding including tuition, living allowance, airfare, and Korean language programs which helps the need Based students to complete their dream, a chance to live their dream.
+● From my observation, GKS is not only an educational initiative but also works as a tool to promote Korean culture, education, and soft power globally which help them to gain goodwill.
+
+◇ STRATEGIC PURPOSE & MARKETING TOOL ◇
+● GKS attracts students from all over the world, introducing them to Korean culture, lifestyle, language and traditions also helps them in completing their dream.
+● By hosting international students, Korea builds global goodwill, positive perception, and long term connections with future global leaders and get skillful employees and academically good students in their country which can contribute to research in Korea.
+● Alumni of GKS often share their experiences online or the students who are studying in Korea with the help GKS, creating organic marketing for Korea's education system and culture.
+
+Result: Many social media posts, blogs, vlogs, and word of mouth recommendations globally, which indirectly promotes Korea as a study and travel destination.
+
+Insight: Scholarships like GKS function as a subtle but effective marketing tool, combining education with cultural diplomacy while gaining loyal and academically brilliant student.
+
+◇ DIGITAL ENGAGEMENT & GLOBAL OUTREACH ◇
+● GKS uses websites, social media platforms, webinars, and virtual fairs to reach international students and help them in completing their dream.
+● Interactive content application guides, success stories, and online Q&A sessions create awareness and interest among global youth to study in Korea and complete their dream of receiving prestigious education.
+
+Result: The campaigns frequently trend in educational forums and social media among aspirants aiming to study in Korea like me.
+
+Insight: Digital outreach ensures that GKS not only selects students but also markets Korea as a forward thinking, student friendly country and give them academically brilliant student.
+
+◇ CULTURAL & ECONOMIC IMPACT ◇
+● GKS promotes K-culture indirectly through Korean language programs, university experiences, and cultural immersion activities and increase goodwill through this brilliant scholarship.
+● Many students choose to travel, share experiences, or work in Korea after completing studies, strengthening Korea's soft power and global influence also result in loyal tourist.
+
+Result: Increased interest in Korean language, culture, tourism, and even brands endorsed or popularized in Korea also get skillful employees and students.
+
+Insight: Education based initiatives can double as global marketing tools without appearing commercial helping Korea gain goodwill and international recognition also its beneficial for students too because the needful students get opportunity which creates loyalty among them for Korea.
+
+☆ ANALYSIS & LESSONS FOR MARKETERS ☆
+● Authenticity matters: Providing real opportunities for students builds trust and admiration for Korea also because of that they get brilliant, clever student.
+● Digital first strategy: Online engagement through social media, webinars, and virtual fairs expands reach among the youngster who wants to build carrier.
+● Cultural integration: Linking education with culture increases longterm global influence and they also teaches their culture which increases the value of their culture globally.
+● Strategic soft power: Scholarships like GKS act as subtle yet effective marketing shaping global perception positively and generate goodwill for country.
+
+♡ CONNECTION WITH MY LEARNING ♡
+● By studying GKS through observation and online engagement, I understood how educational programs can be used for global branding, cultural diplomacy, and digital marketing is similar to strategies used by BTS and Korean government campaigns.`
+            },
+
+            blog: `BLOG: THE MARKETING WORLD - CONNECTING PEOPLE WITH PRODUCT AND TRUST
+
+Marketing is not only selling product to people it's building the trust about that product in people, building the emotional connection with it. Sharing stories and culture by the medium of product with enhancing your creativity.
+
+Media communication on the other hand has become a powerful bridge between people and their emotions. It's not only arguments and politics it includes expressing opinions too. It is simply shaping us in how we interact with each other globally. A single advertisement, a social media trend, a music video, or even a movie carry cultural values, insight, emotions, feelings of certain someone which can change the perspective of thousand people with that propaganda.
+
+For example, today I watched a movie that movie influenced me in certain way that its effect will show in future while I will be taking decision regarding same issue. That's how, marketing, media and communication have an impact on people. The trailer influenced me to watch that movie and after watching it, my perspective change.
+
+Same goes with music,
+nowadays Kpop culture is widely famous among the youngster like me, which is influencing people towards Korean culture as those idols always bring their culture in music never leave their roots and it influences people's liking towards that culture and its simply what marketing is in my view.
+
+MARKETING AS STORY-TELLING
+
+In the past the marketing was all about features and price but nowadays people dont get influenced, liking, in that product easily. They want it to be to relatable to them. And being relatable is having same stories and hardships people are facing. Thats why people will get more interested in that product because that product is more connected to their insecurities, wishes, feelings, emotions, or even dreams.
+
+MARKETING AND CELEBRITY
+
+Marketing is not only selling product but due to marketing the product gets highly well known and becomes someone's dream. The product or even service is deeply connected to consumer.
+
+For example BTS These artists are globally known artists who have high impactful influence on their fans. These artists spread the message of loving yourself. Through their music, they have saved plenty of their ARMY's from depression and insecurities. The fans always express their love to them. There music are deeply connected to psychological views too. Their songs heal people. Due to that they are global sensations and people crave to get glances of them or to be like them. They want to possess those things. Thats why big brands hire celebrities as brand ambassadors to increase their sales by connecting people with their favorite artist.
+
+DIGITAL MARKETING AND SOCIAL MEDIA
+
+Nowadays, marketing has expanded far beyond the traditional methods of advertising on pamphlets, televisions, posters it has become flexing. Social media platforms like Instagram, Facebook, TikTok, Weverse, YouTube etc have become powerful tools to reach and connect people on global level.
+
+A single post, video, trend can go viral in hours on social media which can influence people's opinion emotions, feelings and even culture too. Influencers use relatable emotionally closer stories to connect with audience on direct basis. Creating a personal and direct connection with audience is the thing traditional marketing lacks according to my opinion.
+Social media allows people to share their opinions, feedback, and reviews which also help to influence the consumer.
+
+Nowadays people widely believe on social media influencers which is why the social media marketing is most influential tool In marketing world for now according to my perspective.
+
+HOW AI WILL DOMINATE METHODS OF MARKETING
+
+In future the marketing methods will be shaped by technologies and AI will be the most highly impactful tool of marketing. People connect with AI chatbots on daily basis to share about their problems and sometimes the consumers opinions are backed up by AI.
+Also AI is making possible to analyze the recent trends, personalized advertisement service, chatbots recommendation system, predicting consumer needs, and data-driven campaigns are already changing how marketing and communication works.
+
+Yet with all these new technologies the human heart is always influenced to emotions, feelings, and creativity which is highly impactful and possible with the help of AI. The combination of human and AI will dominate the marketing methods in future and help the consumer with a service or product and satisfy their needs.
+
+"Because a happy consumer is key to profitable business and loyal customers with infinite goodwill"
+
+CONCLUSION
+The marketing is not only telling about the features and price. It's about connection with human heart, emotions, feelings.
+Even thousand technologies can come in future but people will be mostly driven to those things which connects with their heart, feelings and emotions.`
+        };
+
+        // Password protection
+        const correctPassword = "mintae1330";
+        
+        passwordSubmit.addEventListener('click', checkPassword);
+        passwordInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                checkPassword();
+            }
+        });
+        
+        function checkPassword() {
+            if (passwordInput.value === correctPassword) {
+                passwordModal.style.display = 'none';
+                mainContainer.style.display = 'flex';
+            } else {
+                passwordError.style.display = 'block';
+                passwordInput.value = '';
+                passwordInput.focus();
+            }
+        }
+
+        // Mobile navigation
+        mobileNavToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('active');
+            overlay.classList.toggle('active');
+        });
+        
+        overlay.addEventListener('click', () => {
+            sidebar.classList.remove('active');
+            overlay.classList.remove('active');
+        });
+
+        // Function to get current time
+        function getCurrentTime() {
+            const now = new Date();
+            return `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+        }
+
+        // Function to add user message to chat
+        function addUserMessage(text) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'chat-message user-message';
+            messageDiv.innerHTML = `
+                <div class="message-bubble user-bubble">
+                    <div class="message-content">${escapeHtml(text)}</div>
+                    <div class="message-time">${getCurrentTime()}</div>
+                </div>
+            `;
+            chatContainer.appendChild(messageDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        // Function to add AI message to chat
+        function addAIMessage(text) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'chat-message ai-message';
+            messageDiv.innerHTML = `
+                <div class="message-bubble ai-bubble">
+                    <div class="message-content">${formatAIMessage(escapeHtml(text))}</div>
+                    <div class="message-time">${getCurrentTime()}</div>
+                </div>
+            `;
+            chatContainer.appendChild(messageDiv);
+            
+            // Force scroll to bottom after a short delay to ensure content is rendered
+            setTimeout(() => {
+                chatContainer.scrollTop = chatContainer.scrollHeight;
+            }, 100);
+        }
+
+        // Function to escape HTML
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str.replace(/[&<>"']/g, function(m) {
+                return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m];
+            });
+        }
+
+        // Function to format AI message with highlights
+        function formatAIMessage(text) {
+            // Highlight section titles
+            text = text.replace(/(☆.*☆|◇.*◇|♡.*♡|●.*●|■.*■|♧.*♧)/g, '<span class="highlight">$1</span>');
+            
+            // Highlight key terms
+            const keyTerms = ['BTS', 'Samsung', 'Korea', 'Marketing', 'Fan Engagement', 'Study Plan', 'SOP'];
+            keyTerms.forEach(term => {
+                const regex = new RegExp(`\\b${term}\\b`, 'gi');
+                text = text.replace(regex, `<span class="highlight">${term}</span>`);
+            });
+            
+            return text.replace(/\n/g, '<br>');
+        }
+
+        // Function to handle user input
+        function handleUserInput(input) {
+            addUserMessage(input);
+            
+            // Show typing indicator
+            const typingIndicator = document.createElement('div');
+            typingIndicator.className = 'chat-message ai-message';
+            typingIndicator.innerHTML = `
+                <div class="message-bubble ai-bubble">
+                    <div class="message-content"><i class="fas fa-ellipsis-h"></i> Searching for information...</div>
+                </div>
+            `;
+            chatContainer.appendChild(typingIndicator);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+            
+            // Simulate AI thinking
+            setTimeout(() => {
+                if (typingIndicator.parentNode) {
+                    chatContainer.removeChild(typingIndicator);
+                }
+                
+                const response = generateResponse(input);
+                addAIMessage(response);
+                
+                // Close mobile sidebar after selection
+                if (window.innerWidth <= 768) {
+                    sidebar.classList.remove('active');
+                    overlay.classList.remove('active');
+                }
+            }, 1000);
+        }
+
+        // Function to generate AI response based on user input
+        function generateResponse(input) {
+            const lowerInput = input.toLowerCase();
+            
+            // Check for specific document requests - FIXED LOGIC
+            if (lowerInput.includes('sop') || lowerInput.includes('statement of purpose')) {
+                return applicationData.sop;
+            } else if (lowerInput.includes('study plan') || lowerInput.includes('study-plan')) {
+                return applicationData.studyPlan;
+            } else if ((lowerInput.includes('why') && lowerInput.includes('korea')) || 
+                      lowerInput.includes('why-korea') || 
+                      lowerInput.includes('korea aligns')) {
+                return applicationData.whyKorea;
+            } else if (lowerInput.includes('case study') || lowerInput.includes('case studies')) {
+                if (lowerInput.includes('bts')) {
+                    return applicationData.caseStudies.bts;
+                } else if (lowerInput.includes('samsung')) {
+                    return applicationData.caseStudies.samsung;
+                } else if (lowerInput.includes('government') || lowerInput.includes('tourism')) {
+                    return applicationData.caseStudies.koreaGov;
+                } else if (lowerInput.includes('market') || lowerInput.includes('consumer')) {
+                    return applicationData.caseStudies.koreaMarket;
+                } else if (lowerInput.includes('gks') || lowerInput.includes('scholarship')) {
+                    return applicationData.caseStudies.gks;
+                } else {
+                    return `I have several case studies available. Which one would you like to see?
+                    
+Available case studies:
+• BTS - Fan Engagement and Brand Strategy
+• Samsung - Global Marketing & Innovation
+• South Korean Government - Tourism & Culture Marketing
+• Korea Market - Consumer Trends & Digital Integration
+• GKS - Cultural Diplomacy & Educational Marketing
+                    
+You can also use the quick access buttons on the left to view any specific case study.`;
+                }
+            } else if (lowerInput.includes('blog') || lowerInput.includes('marketing blog')) {
+                return applicationData.blog;
+            } else if (lowerInput.includes('hello') || lowerInput.includes('hi') || lowerInput.includes('hey')) {
+                return `Hello! I'm your AI assistant for reviewing Anushka's application materials in kiminni 2.0. I can show you her Statement of Purpose, Study Plan, Case Studies, and more. What would you like to explore?`;
+            } else if (lowerInput.includes('help') || lowerInput.includes('what can you')) {
+                return `I can help you explore Anushka's application materials. You can ask me about:
+
+• Statement of Purpose (SOP)
+• Study Plan
+• Why Korea
+• Case Studies (BTS, Samsung, Korean Government, Korea Market, GKS)
+• Marketing Blog
+
+You can also use the quick access buttons on the left or the buttons below the chat to navigate directly to specific sections.`;
+            } else {
+                return `I'm not sure what you're looking for. I can show you Anushka's Statement of Purpose, Study Plan, Case Studies, and more. Try asking about a specific section or use the quick access buttons.`;
+            }
+        }
+
+        // Event listeners
+        document.addEventListener('DOMContentLoaded', () => {
+            // Send button click event
+            sendBtn.addEventListener('click', () => {
+                const message = messageInput.value.trim();
+                if (message) {
+                    handleUserInput(message);
+                    messageInput.value = '';
+                }
+            });
+
+            // Enter key event for message input
+            messageInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    sendBtn.click();
+                }
+            });
+
+            // Quick action buttons
+            document.querySelectorAll('.quick-btn').forEach(button => {
+                button.addEventListener('click', () => {
+                    const action = button.getAttribute('data-action');
+                    if (action === 'case-studies') {
+                        handleUserInput('Show me the case studies');
+                    } else {
+                        handleUserInput(`Show me the ${action}`);
+                    }
+                });
+            });
+
+            // Document links in sidebar - FIXED CASE STUDIES LOGIC
+            document.querySelectorAll('.doc-link').forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const docType = link.getAttribute('data-doc');
+                    
+                    if (docType === 'case-studies') {
+                        handleUserInput('Show me the case studies');
+                    } else if (docType === 'bts') {
+                        handleUserInput('Show me the BTS case study');
+                    } else if (docType === 'samsung') {
+                        handleUserInput('Show me the Samsung case study');
+                    } else if (docType === 'korea-gov') {
+                        handleUserInput('Show me the Korean government case study');
+                    } else if (docType === 'korea-market') {
+                        handleUserInput('Show me the Korea market case study');
+                    } else if (docType === 'gks') {
+                        handleUserInput('Show me the GKS case study');
+                    } else {
+                        handleUserInput(`Show me the ${docType}`);
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
